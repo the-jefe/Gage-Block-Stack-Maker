@@ -51,20 +51,31 @@ input,select{width:100%;padding:10px 12px;font-size:18px;border:1px solid var(--
 .sw{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid var(--line);vertical-align:-1px;margin-right:4px;background:var(--steel)}
 .sw.u{background:var(--accent);border-color:var(--accent)}
 .sw.o{border-style:dashed;background:#101214}
+@media(min-width:1000px){
+main{max-width:1680px;padding-top:24px}
+.top{display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:24px;align-items:start}
+.left .card{margin-top:20px}
+.right{margin-top:0}
+h1{font-size:36px;margin:6px 0 10px}
+.lead{margin-bottom:14px}
+}
+.gh{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(min-width:1400px){.lb{font-size:12px}}
 h2{font-size:22px;margin:40px 0 8px}
 ul{padding-left:20px;color:var(--muted)}
 li{margin:4px 0}
-footer{margin-top:48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+footer{margin-top:48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px;text-align:center}
 a{color:var(--accent)}
 </style>
 </head>
 <body>
 <main>
+<div class="top"><div class="left">
 <div class="tag mono">Gage Block Stack Maker</div>
 <h1>Build any dimension with the fewest blocks.</h1>
 <p class="lead">Type a target size. Get the smallest stack of gage blocks from a standard set that wrings up to it. Fewer blocks means fewer wrung joints and less stack-up error.</p>
-<a class="btn primary" href="#calc">Open the calculator</a>
-<a class="btn" href="https://github.com/the-jefe/Gage-Block-Stack-Maker" target="_blank" rel="noopener">View on GitHub</a>
+
+
 
 <section class="card" id="calc">
 <div class="row">
@@ -75,11 +86,14 @@ a{color:var(--accent)}
 </div>
 <button class="btn primary" id="go">Make stack</button>
 <div id="out" aria-live="polite"></div>
+</section></div>
+<section class="card right">
 <div class="casehead"><b>Block case</b> <span class="meta">(inch layout matches MSC 06461818)</span><button class="btn small" id="reset" type="button">Reset all</button></div>
 <div id="case"></div>
 <div class="legend"><span><i class="sw u"></i>Used in first stack</span><span><i class="sw"></i>Available</span><span><i class="sw o"></i>Unavailable (tap to toggle)</span></div>
 </section>
 
+</div>
 <h2>How it works</h2>
 <ul>
 <li>Checks every combination of 1, then 2, up to 5 blocks, and returns the first sizes that sum exactly to the target.</li>
@@ -95,8 +109,9 @@ a{color:var(--accent)}
 <li><b>88-piece metric:</b> 1.0005, 1.001–1.009, 1.01–1.49, 0.5–9.5, 10–100 mm.</li>
 </ul>
 
-<footer>Site for the <a href="https://github.com/the-jefe/Gage-Block-Stack-Maker" target="_blank" rel="noopener">Gage-Block-Stack-Maker</a> project. Always verify a stack against your own set’s calibration certificate.</footer>
+<footer>© 2026 the-jefe</footer>
 </main>
+<a class="gh" href="https://github.com/the-jefe/Gage-Block-Stack-Maker" target="_blank" rel="noopener" aria-label="View on GitHub" title="View on GitHub">🐙</a>
 <script>
 (function(){
 var SETS={};
