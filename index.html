@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gage Block Stack Maker</title>
+<meta name="claude:search" content="A gage block stack calculator website. Enter a target dimension and it finds the fewest gage blocks from an 81-piece inch set or 88-piece metric set that wrung together make that length. Machinist-style look with a stack diagram. Also known as gauge block or slip gauge stack builder.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1ea;--surface:#fffdf8;--ink:#1d1f22;--muted:#6a6f76;--line:#d8d2c4;--accent:#b4531a;--steel:#9aa3ad;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--surface:#1e2125;--ink:#eceae4;--muted:#9097a0;--line:#33383e;--accent:#e8873f;--steel:#6d7680}}
+:root[data-theme="dark"]{--bg:#15171a;--surface:#1e2125;--ink:#eceae4;--muted:#9097a0;--line:#33383e;--accent:#e8873f;--steel:#6d7680}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 64px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.tag{color:var(--accent);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.05;margin:8px 0 12px;letter-spacing:-.02em}
+.lead{color:var(--muted);max-width:56ch;margin:0 0 20px}
+.btn{display:inline-block;padding:10px 16px;border-radius:6px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-size:15px;background:transparent;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:28px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;font-size:18px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+#out{margin-top:18px}
+.sol{display:flex;gap:18px;align-items:flex-end;padding:14px 0;border-top:1px solid var(--line)}
+.stack{display:flex;flex-direction:column-reverse;width:90px;flex:none;gap:1px}
+.stack div{background:var(--steel);height:var(--h);min-height:10px;border-radius:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip{border:1px solid var(--line);background:var(--bg);padding:3px 9px;border-radius:4px;font-size:15px}
+.meta{color:var(--muted);font-size:14px}
+.err{color:var(--accent)}
+.casehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 8px;border-top:1px solid var(--line);padding-top:16px}
+.btn.small{padding:5px 10px;font-size:13px}
+.casebox{background:linear-gradient(#5a3e2b,#3b2a20);border:1px solid #2a1d15;border-radius:10px;padding:12px;overflow-x:auto;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.tray{background:#1b1d21;border-radius:6px;padding:10px 10px 6px;box-shadow:inset 0 2px 8px #000;min-width:640px}
+
+.rw{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #2b2e33}.rw:last-child{border-bottom:0;margin-bottom:0}
+
+
+
+.cell{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:0;background:none;border:0;cursor:pointer;min-width:0}
+.bk{display:block;border:1px solid #6b727b;border-radius:2px;background:linear-gradient(#cfd4da,#8e96a0)}
+.lb{font-size:9px;color:#cfc9bd;text-align:center;line-height:1}
+
+.cell.used .bk{background:linear-gradient(#ffb36b,#e8873f);border-color:#fff;box-shadow:0 0 0 2px var(--accent),0 0 10px rgba(232,135,63,.8)}.cell.used .lb{color:#ffb36b;font-weight:700}
+.cell.off .bk{background:#101214;border:1px dashed #4a5058;box-shadow:inset 0 2px 5px #000}.cell.off .lb{color:#5a616a;text-decoration:line-through}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid var(--line);vertical-align:-1px;margin-right:4px;background:var(--steel)}
+.sw.u{background:var(--accent);border-color:var(--accent)}
+.sw.o{border-style:dashed;background:#101214}
+h2{font-size:22px;margin:40px 0 8px}
+ul{padding-left:20px;color:var(--muted)}
+li{margin:4px 0}
+footer{margin-top:48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<div class="tag mono">Gage Block Stack Maker</div>
+<h1>Build any dimension with the fewest blocks.</h1>
+<p class="lead">Type a target size. Get the smallest stack of gage blocks from a standard set that wrings up to it. Fewer blocks means fewer wrung joints and less stack-up error.</p>
+<a class="btn primary" href="#calc">Open the calculator</a>
+<a class="btn" href="https://github.com/the-jefe/Gage-Block-Stack-Maker" target="_blank" rel="noopener">View on GitHub</a>
+
+<section class="card" id="calc">
+<div class="row">
+<div><label for="set">Block set</label>
+<select id="set"><option value="in">81-piece inch</option><option value="mm">88-piece metric</option></select></div>
+<div><label for="t" id="tl">Target (in)</label>
+<input id="t" inputmode="decimal" value="1.2345" autocomplete="off"></div>
+</div>
+<button class="btn primary" id="go">Make stack</button>
+<div id="out" aria-live="polite"></div>
+<div class="casehead"><b>Block case</b> <span class="meta">(inch layout matches MSC 06461818)</span><button class="btn small" id="reset" type="button">Reset all</button></div>
+<div id="case"></div>
+<div class="legend"><span><i class="sw u"></i>Used in first stack</span><span><i class="sw"></i>Available</span><span><i class="sw o"></i>Unavailable (tap to toggle)</span></div>
+</section>
+
+<h2>How it works</h2>
+<ul>
+<li>Checks every combination of 1, then 2, up to 5 blocks, and returns the first sizes that sum exactly to the target.</li>
+<li>Each block is used once, like in a real set.</li>
+<li>Tap a block in the case to mark it missing or in use elsewhere. The stack is rebuilt without it.</li>
+<li>Works in whole units of the set’s smallest step: 0.0001 in for the inch set, 0.0001 mm for the metric set.</li>
+<li>Wear blocks and grade are left out. Add them to your stack as your shop requires.</li>
+</ul>
+
+<h2>Sets included</h2>
+<ul>
+<li><b>81-piece inch:</b> .1001–.1009 (9), .101–.149 (49), .050–.950 in .050 steps (19), 1.000–4.000 in 1.000 steps (4).</li>
+<li><b>88-piece metric:</b> 1.0005, 1.001–1.009, 1.01–1.49, 0.5–9.5, 10–100 mm.</li>
+</ul>
+
+<footer>Site for the <a href="https://github.com/the-jefe/Gage-Block-Stack-Maker" target="_blank" rel="noopener">Gage-Block-Stack-Maker</a> project. Always verify a stack against your own set’s calibration certificate.</footer>
+</main>
+<script>
+(function(){
+var SETS={};
+function range(a,b,s,out){for(var v=a;v<=b+1e-9;v+=s)out.push(Math.round(v));}
+// inch set in units of 0.0001 in
+
+// metric set in units of 0.0001 mm
+
+// 1.001-1.009 mm = 10010..10090, 1.01-1.49 = 10100..14900
+function mk(a,b,s){var o=[];for(var v=a;v<=b+1e-9;v+=s)o.push(Math.round(v));return o;}
+SETS.in={key:"in",unit:"in",dec:4,groups:[{n:".1001-.1009",b:mk(1001,1009,1)},{n:".101-.149",b:mk(1010,1490,10)},{n:".050-.950",b:mk(500,9500,500)},{n:"1-4 in",b:mk(10000,40000,10000)}]};
+SETS.mm={key:"mm",unit:"mm",dec:4,groups:[{n:"1.0005-1.009",b:[10005].concat(mk(10010,10090,10))},{n:"1.01-1.49",b:mk(10100,14900,100)},{n:"0.5-9.5",b:mk(5000,95000,5000)},{n:"10-100",b:mk(100000,1000000,100000)}]};
+var off={},used={},caseEl=document.getElementById("case");
+SETS.in.rows=[[500,1000].concat(mk(1001,1009,1),mk(1010,1110,10)),mk(1120,1320,10),mk(1330,1490,10).concat([1500,2000]),mk(2500,7500,500),[8000,8500,9000,9500,10000,20000],[30000,40000]];
+function avail(s){var o=[];s.groups.forEach(function(g){g.b.forEach(function(v){if(!off[s.key+":"+v])o.push(v);});});return o;}
+function renderCase(){var s=SETS[setEl.value],fixed=!s.rows,rows=s.rows||[].concat.apply([],s.groups.map(function(g){var o=[];for(var j=0;j<g.b.length;j+=10)o.push(g.b.slice(j,j+10));return o;}));
+function lab(v){if(s.key!=="in")return fmt(v,s);if(v>=10000)return String(v/10000);var t=(v/10000).toFixed(4).slice(1).replace(/0+$/,"");while(t.length<3)t+="0";return t;}
+function cell(v,h){var k=s.key+":"+v;return '<button type="button" class="cell'+(off[k]?' off':'')+(used[v]?' used':'')+'" data-v="'+v+'" aria-pressed="'+(!off[k])+'" aria-label="'+lab(v)+'"><i class="bk" style="height:'+h+'px"></i><span class="lb mono">'+lab(v)+'</span></button>';}
+caseEl.innerHTML='<div class="casebox"><div class="tray">'+rows.map(function(r,i){var h=s.rows?(i<3?24:i===3?26:i===4?30:36):26;return '<div class="rw" style="--n:'+(fixed?10:r.length)+'">'+r.map(function(v){return cell(v,h);}).join("")+'</div>';}).join("")+'</div></div>';}
+var setEl=document.getElementById("set"),tEl=document.getElementById("t"),out=document.getElementById("out"),tl=document.getElementById("tl");
+function fmt(v,s){return (v/10000).toFixed(s.dec).replace(/(\.\d*?[1-9])0+$/,"$1").replace(/\.0+$/,".0");}
+function solve(s,target,maxN,maxSol){
+var b=avail(s).sort(function(x,y){return x-y;}),n=b.length,idx={};
+b.forEach(function(v,i){idx[v]=i;});
+var sols=[];
+for(var k=1;k<=maxN&&!sols.length;k++){
+var pick=[];
+(function rec(start,rem,left){
+if(sols.length>=maxSol)return;
+if(left===1){var j=idx[rem];if(j!==undefined&&j>=start){sols.push(pick.concat([rem]));}return;}
+for(var i=start;i<n;i++){if(b[i]>rem)break;pick.push(b[i]);rec(i+1,rem-b[i],left-1);pick.pop();if(sols.length>=maxSol)return;}
+})(0,target,k);
+}
+return sols;}
+function run(){used={};run0();renderCase();}
+function run0(){
+var s=SETS[setEl.value];
+tl.textContent="Target ("+s.unit+")";
+var raw=parseFloat(tEl.value);
+if(!isFinite(raw)||raw<=0){out.innerHTML='<p class="err">Enter a positive number.</p>';return;}
+var target=Math.round(raw*10000);
+if(Math.abs(raw*10000-target)>1e-6){out.innerHTML='<p class="meta">Rounded to '+fmt(target,s)+' '+s.unit+' (smallest step is 0.0001).</p>';}else out.innerHTML="";
+var sols=solve(s,target,5,3);
+if(!sols.length){out.innerHTML+='<p class="err">No exact stack of 5 or fewer blocks for '+fmt(target,s)+' '+s.unit+' with the blocks available.</p>';return;}
+sols[0].forEach(function(v){used[v]=true;});
+sols.forEach(function(sol){
+var max=Math.max.apply(null,sol);
+var bars=sol.slice().sort(function(a,b){return b-a;}).map(function(v){return '<div style="--h:'+Math.max(10,Math.round(v/max*46))+'px" title="'+fmt(v,s)+'"></div>';}).join("");
+var chips=sol.slice().sort(function(a,b){return b-a;}).map(function(v){return '<span class="chip mono">'+fmt(v,s)+'</span>';}).join("");
+out.innerHTML+='<div class="sol"><div class="stack">'+bars+'</div><div><div class="chips">'+chips+'</div><div class="meta mono">'+sol.length+' block'+(sol.length>1?"s":"")+' = '+fmt(target,s)+' '+s.unit+'</div></div></div>';
+});
+}
+caseEl.addEventListener("click",function(e){var b=e.target.closest(".cell");if(!b)return;var k=setEl.value+":"+b.dataset.v;if(off[k])delete off[k];else off[k]=true;run();});
+document.getElementById("reset").addEventListener("click",function(){off={};run();});
+document.getElementById("go").addEventListener("click",run);
+tEl.addEventListener("keydown",function(e){if(e.key==="Enter")run();});
+setEl.addEventListener("change",function(){tEl.value=setEl.value==="in"?"1.2345":"37.385";run();});
+run();
+})();
+</script>
+</body>
+</html>
