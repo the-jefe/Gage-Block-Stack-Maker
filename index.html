@@ -35,7 +35,7 @@ input,select{width:100%;padding:10px 12px;font-size:18px;border:1px solid var(--
 .casehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 8px;border-top:1px solid var(--line);padding-top:16px}
 .btn.small{padding:5px 10px;font-size:13px}
 .casebox{background:linear-gradient(#5a3e2b,#3b2a20);border:1px solid #2a1d15;border-radius:10px;padding:12px;overflow-x:auto;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.tray{background:#1b1d21;border-radius:6px;padding:10px 10px 6px;box-shadow:inset 0 2px 8px #000;min-width:640px}
+.tray{background:#1b1d21;border-radius:6px;padding:10px 10px 6px;box-shadow:inset 0 2px 8px #000}
 
 .rw{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #2b2e33}.rw:last-child{border-bottom:0;margin-bottom:0}
 
@@ -46,7 +46,8 @@ input,select{width:100%;padding:10px 12px;font-size:18px;border:1px solid var(--
 .lb{font-size:9px;color:#cfc9bd;text-align:center;line-height:1}
 
 .cell.used .bk{background:linear-gradient(#ffb36b,#e8873f);border-color:#fff;box-shadow:0 0 0 2px var(--accent),0 0 10px rgba(232,135,63,.8)}.cell.used .lb{color:#ffb36b;font-weight:700}
-.cell.off .bk{background:#101214;border:1px dashed #4a5058;box-shadow:inset 0 2px 5px #000}.cell.off .lb{color:#5a616a;text-decoration:line-through}
+.cell.off .bk{background:#101214;border:1px dashed #4a5058;box-shadow:inset 0 2px 5px #000}.cell.dead{cursor:default}.cell.dead .bk{background:#101214;border:1px dashed #3a3f45;box-shadow:inset 0 2px 5px #000}.cell.dead .lb{color:#6f675c}
+.cell.off .lb{color:#5a616a;text-decoration:line-through}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
 .sw{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid var(--line);vertical-align:-1px;margin-right:4px;background:var(--steel)}
 .sw.u{background:var(--accent);border-color:var(--accent)}
@@ -80,7 +81,7 @@ a{color:var(--accent)}
 <section class="card" id="calc">
 <div class="row">
 <div><label for="set">Block set</label>
-<select id="set"><option value="in">81-piece inch</option><option value="mm">88-piece metric</option></select></div>
+<select id="set"><option value="in">MSC 81-piece inch</option><option value="mit">Mitutoyo 81-piece inch</option><option value="hi">Haas 81-piece inch</option><option value="hm">Haas 83-piece metric</option><option value="mm">Generic 88-piece metric</option></select></div>
 <div><label for="t" id="tl">Target (in)</label>
 <input id="t" inputmode="decimal" value="1.2345" autocomplete="off"></div>
 </div>
@@ -88,7 +89,7 @@ a{color:var(--accent)}
 <div id="out" aria-live="polite"></div>
 </section></div>
 <section class="card right">
-<div class="casehead"><b>Block case</b> <span class="meta">(inch layout matches MSC 06461818)</span><button class="btn small" id="reset" type="button">Reset all</button></div>
+<div class="casehead"><b>Block case</b> <span class="meta" id="note"></span><button class="btn small" id="reset" type="button">Reset all</button></div>
 <div id="case"></div>
 <div class="legend"><span><i class="sw u"></i>Used in first stack</span><span><i class="sw"></i>Available</span><span><i class="sw o"></i>Unavailable (tap to toggle)</span></div>
 </section>
@@ -105,8 +106,9 @@ a{color:var(--accent)}
 
 <h2>Sets included</h2>
 <ul>
-<li><b>81-piece inch:</b> .1001–.1009 (9), .101–.149 (49), .050–.950 in .050 steps (19), 1.000–4.000 in 1.000 steps (4).</li>
-<li><b>88-piece metric:</b> 1.0005, 1.001–1.009, 1.01–1.49, 0.5–9.5, 10–100 mm.</li>
+<li><b>81-piece inch (MSC, Mitutoyo and Haas layouts):</b> .1001–.1009 (9), .101–.149 (49), .050–.950 in .050 steps (19), 1.000–4.000 in 1.000 steps (4).</li>
+<li><b>83-piece metric (Haas):</b> 1.005, 1.01–1.49, 0.5–9.5 in 0.5 steps, 1.6–1.9, 10–100 mm in 10 mm steps.</li>
+<li><b>88-piece metric (generic):</b> 1.0005, 1.001–1.009, 1.01–1.49, 0.5–9.5, 10–100 mm.</li>
 </ul>
 
 <footer>© 2026 the-jefe</footer>
@@ -126,11 +128,16 @@ SETS.in={key:"in",unit:"in",dec:4,groups:[{n:".1001-.1009",b:mk(1001,1009,1)},{n
 SETS.mm={key:"mm",unit:"mm",dec:4,groups:[{n:"1.0005-1.009",b:[10005].concat(mk(10010,10090,10))},{n:"1.01-1.49",b:mk(10100,14900,100)},{n:"0.5-9.5",b:mk(5000,95000,5000)},{n:"10-100",b:mk(100000,1000000,100000)}]};
 var off={},used={},caseEl=document.getElementById("case");
 SETS.in.rows=[[500,1000].concat(mk(1001,1009,1),mk(1010,1110,10)),mk(1120,1320,10),mk(1330,1490,10).concat([1500,2000]),mk(2500,7500,500),[8000,8500,9000,9500,10000,20000],[30000,40000]];
+SETS.mit={key:"mit",unit:"in",dec:4,dp3:true,groups:SETS.in.groups,rows:[["wear","wear",".100025",".10005",".100075","1/16","5/64","3/32","7/64",500,1000].concat(mk(1001,1009,1),[1010,1020,1030]),mk(1040,1260,10),mk(1270,1490,10),mk(1500,6500,500),mk(7000,9500,500).concat([10000]),[20000,30000,40000]]};
+SETS.hi={key:"hi",unit:"in",dec:4,thin:4,groups:SETS.in.groups,rows:[[500,1000].concat(mk(1001,1009,1),mk(1010,1050,10)),mk(1060,1210,10),mk(1220,1370,10),mk(1380,1490,10).concat([1500,2000]),mk(2500,7500,500),[8000,8500,9000,9500,10000,20000],[30000,40000]]};
+SETS.hm={key:"hm",unit:"mm",dec:4,plain:true,rows:[[10050].concat(mk(10100,11800,100)),mk(11900,13700,100),mk(13800,14900,100).concat([5000,10000,15000,16000,17000,18000,19000]),mk(20000,90000,5000),[95000,100000,200000,300000,400000,500000],[600000,700000,800000],[900000,1000000]]};
+SETS.hm.groups=[{b:[].concat.apply([],SETS.hm.rows)}];
 function avail(s){var o=[];s.groups.forEach(function(g){g.b.forEach(function(v){if(!off[s.key+":"+v])o.push(v);});});return o;}
 function renderCase(){var s=SETS[setEl.value],fixed=!s.rows,rows=s.rows||[].concat.apply([],s.groups.map(function(g){var o=[];for(var j=0;j<g.b.length;j+=10)o.push(g.b.slice(j,j+10));return o;}));
-function lab(v){if(s.key!=="in")return fmt(v,s);if(v>=10000)return String(v/10000);var t=(v/10000).toFixed(4).slice(1).replace(/0+$/,"");while(t.length<3)t+="0";return t;}
-function cell(v,h){var k=s.key+":"+v;return '<button type="button" class="cell'+(off[k]?' off':'')+(used[v]?' used':'')+'" data-v="'+v+'" aria-pressed="'+(!off[k])+'" aria-label="'+lab(v)+'"><i class="bk" style="height:'+h+'px"></i><span class="lb mono">'+lab(v)+'</span></button>';}
-caseEl.innerHTML='<div class="casebox"><div class="tray">'+rows.map(function(r,i){var h=s.rows?(i<3?24:i===3?26:i===4?30:36):26;return '<div class="rw" style="--n:'+(fixed?10:r.length)+'">'+r.map(function(v){return cell(v,h);}).join("")+'</div>';}).join("")+'</div></div>';}
+function lab(v){if(typeof v==="string")return v;if(s.unit!=="in")return s.plain?String(v/10000):fmt(v,s);if(v>=10000)return s.dp3?(v/10000).toFixed(3):String(v/10000);var t=(v/10000).toFixed(4).slice(1).replace(/0+$/,"");while(t.length<(s.dp3?4:3))t+="0";return t;}
+function cell(v,h){if(typeof v==="string")return '<span class="cell dead" title="Wear or extra slot, not used in stacks"><i class="bk" style="height:'+h+'px"></i><span class="lb mono">'+v+'</span></span>';var k=s.key+":"+v;return '<button type="button" class="cell'+(off[k]?' off':'')+(used[v]?' used':'')+'" data-v="'+v+'" aria-pressed="'+(!off[k])+'" aria-label="'+lab(v)+'"><i class="bk" style="height:'+h+'px"></i><span class="lb mono">'+lab(v)+'</span></button>';}
+document.getElementById("note").textContent="("+setEl.options[setEl.selectedIndex].text+")";var mw=Math.max.apply(null,rows.map(function(r){return fixed?10:r.length;}))*36;
+caseEl.innerHTML='<div class="casebox"><div class="tray" style="min-width:'+mw+'px">'+rows.map(function(r,i){var t=s.thin||3,h=s.rows?(i<t?24:i===t?26:i===t+1?30:36):26;return '<div class="rw" style="--n:'+(fixed?10:r.length)+'">'+r.map(function(v){return cell(v,h);}).join("")+'</div>';}).join("")+'</div></div>';}
 var setEl=document.getElementById("set"),tEl=document.getElementById("t"),out=document.getElementById("out"),tl=document.getElementById("tl");
 function fmt(v,s){return (v/10000).toFixed(s.dec).replace(/(\.\d*?[1-9])0+$/,"$1").replace(/\.0+$/,".0");}
 function solve(s,target,maxN,maxSol){
@@ -164,11 +171,11 @@ var chips=sol.slice().sort(function(a,b){return b-a;}).map(function(v){return '<
 out.innerHTML+='<div class="sol"><div class="stack">'+bars+'</div><div><div class="chips">'+chips+'</div><div class="meta mono">'+sol.length+' block'+(sol.length>1?"s":"")+' = '+fmt(target,s)+' '+s.unit+'</div></div></div>';
 });
 }
-caseEl.addEventListener("click",function(e){var b=e.target.closest(".cell");if(!b)return;var k=setEl.value+":"+b.dataset.v;if(off[k])delete off[k];else off[k]=true;run();});
+caseEl.addEventListener("click",function(e){var b=e.target.closest(".cell");if(!b||b.classList.contains("dead"))return;var k=setEl.value+":"+b.dataset.v;if(off[k])delete off[k];else off[k]=true;run();});
 document.getElementById("reset").addEventListener("click",function(){off={};run();});
 document.getElementById("go").addEventListener("click",run);
 tEl.addEventListener("keydown",function(e){if(e.key==="Enter")run();});
-setEl.addEventListener("change",function(){tEl.value=setEl.value==="in"?"1.2345":"37.385";run();});
+setEl.addEventListener("change",function(){tEl.value=(setEl.value==="mm"||setEl.value==="hm")?"37.385":"1.2345";run();});
 run();
 })();
 </script>
