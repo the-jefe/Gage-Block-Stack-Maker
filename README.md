@@ -7,6 +7,7 @@ A small web tool that builds a gage block stack for any target dimension. Enter 
 - **Fewest-block stacks.** Finds exact stacks of 1 to 5 blocks and shows up to 3 options.
 - **Case layouts that match real sets.** The on-screen case copies the row and slot order of the physical case, so the blocks in a stack light up where you'd reach for them.
 - **Unavailable blocks.** Tap a block in the case to mark it missing or in use elsewhere. The stack is rebuilt without it. Each set remembers its own list, and "Reset all" clears it.
+- **Second stack.** Build a second stack from the blocks left over, either the same size or a different size. It shows in a second color in the case.
 - **Inch and metric sets.** Switch sets from a dropdown, and the target field and defaults follow the set's unit.
 
 ## Supported sets
